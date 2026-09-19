@@ -1,9 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.luminawellness.ng/</loc>
-    <lastmod>2026-06-24</lastmod>
+    <lastmod>2026-09-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/dpsvazol5/image/upload/v1789061715/IMG-20260910-WA0026_g0ra8p.jpg</image:loc>
+      <image:title>Lumina Tirz-Pen Tirzepatide Weight Loss Treatment Pen</image:title>
+      <image:caption>Lumina Tirz-Pen dual-action GLP-1 and GIP once-weekly pre-filled weight loss injection pen in Nigeria.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://res.cloudinary.com/dpsvazol5/image/upload/v1789121091/WhatsApp_Image_2026-09-11_at_10.44.41_AM-removebg-preview_r6iwmj.png</image:loc>
+      <image:title>Lumina Wellness Logo</image:title>
+      <image:caption>Lumina Wellness official brand logo.</image:caption>
+    </image:image>
   </url>
 </urlset>
