@@ -49,35 +49,26 @@ export default function Footer() {
               <span>WhatsApp</span>
             </a>
 
-            {/* Instagram Link */}
+            {/* Facebook Link */}
             <a
-              id="footer-instagram-link"
-              href={BRAND_CONFIG.instagramUrl}
+              id="footer-facebook-link"
+              href={BRAND_CONFIG.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 hover:text-white transition-colors"
             >
               <svg
-                className="w-4 h-4 shrink-0 rounded-[4px] overflow-hidden"
+                className="w-4 h-4 shrink-0"
                 viewBox="0 0 24 24"
-                fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
-                <defs>
-                  <linearGradient id="ig-grad" x1="100%" y1="100%" x2="0%" y2="0%">
-                    <stop stopColor="#515BD4" offset="0%" />
-                    <stop stopColor="#8134AF" offset="30%" />
-                    <stop stopColor="#DD2A7B" offset="60%" />
-                    <stop stopColor="#FEDA77" offset="90%" />
-                    <stop stopColor="#F58529" offset="100%" />
-                  </linearGradient>
-                </defs>
-                <rect width="24" height="24" rx="5.5" fill="url(#ig-grad)" />
-                <rect x="4.75" y="4.75" width="14.5" height="14.5" rx="4" stroke="#ffffff" strokeWidth="1.6" fill="none" />
-                <circle cx="12" cy="12" r="3.5" stroke="#ffffff" strokeWidth="1.6" fill="none" />
-                <circle cx="16.2" cy="7.8" r="0.9" fill="#ffffff" />
+                <circle cx="12" cy="12" r="12" fill="#1877F2" />
+                <path
+                  d="M16.671 15.469L17.203 12h-3.328V9.75c0-.949.465-1.874 1.956-1.874h1.513V4.922s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669V12H7.078v3.469h3.047v8.385a12.09 12.09 0 003.75 0v-8.385h2.796z"
+                  fill="#ffffff"
+                />
               </svg>
-              <span>Instagram</span>
+              <span>Facebook</span>
             </a>
 
             {/* TikTok Link */}
