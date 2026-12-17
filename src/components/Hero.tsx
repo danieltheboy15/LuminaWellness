@@ -1,8 +1,12 @@
 import { motion } from "motion/react";
-import { ShoppingBag, ArrowRight, Sparkles } from "lucide-react";
+import { ShoppingBag, ArrowRight, Sparkles, ClipboardCheck } from "lucide-react";
 import { BRAND_CONFIG } from "../config";
 
-export default function Hero() {
+interface HeroProps {
+  onOpenIntake?: () => void;
+}
+
+export default function Hero({ onOpenIntake }: HeroProps) {
   return (
     <section
       id="brand-hero-section"
@@ -107,16 +111,15 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.5 }}
           className="mt-4 flex justify-center"
         >
-          <a
-            href={BRAND_CONFIG.intakeFormUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs text-zinc-600 hover:text-zinc-950 transition-all cursor-pointer group shadow-xs"
+          <button
+            type="button"
+            onClick={onOpenIntake}
+            className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-zinc-50 hover:bg-[#faf7fc] border border-zinc-200 hover:border-[#330e53]/40 text-xs text-zinc-700 hover:text-zinc-950 transition-all cursor-pointer group shadow-xs"
           >
-            <span className="w-2 h-2 rounded-full bg-[#330e53] animate-pulse shrink-0" />
-            <span>Ready to start? Save time and fill out our <strong>Clinical Intake Form</strong></span>
+            <ClipboardCheck className="w-3.5 h-3.5 text-[#330e53] shrink-0" />
+            <span>Ready to start? Take our 2-minute <strong>Clinical Intake Quiz</strong></span>
             <ArrowRight className="w-3.5 h-3.5 text-[#330e53] transition-transform group-hover:translate-x-0.5 shrink-0" />
-          </a>
+          </button>
         </motion.div>
       </div>
     </section>

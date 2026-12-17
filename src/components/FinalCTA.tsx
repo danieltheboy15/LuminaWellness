@@ -1,8 +1,11 @@
-import { motion } from "motion/react";
-import { ShoppingBag, ArrowRight, HeartHandshake } from "lucide-react";
+import { ShoppingBag, ArrowRight, HeartHandshake, ClipboardCheck } from "lucide-react";
 import { BRAND_CONFIG } from "../config";
 
-export default function FinalCTA() {
+interface FinalCTAProps {
+  onOpenIntake?: () => void;
+}
+
+export default function FinalCTA({ onOpenIntake }: FinalCTAProps) {
   return (
     <section
       id="final-cta-section"
@@ -59,6 +62,21 @@ export default function FinalCTA() {
             <span>Message us on WhatsApp</span>
           </a>
         </div>
+
+        {onOpenIntake && (
+          <div className="mt-5">
+            <button
+              type="button"
+              id="final-cta-intake-btn"
+              onClick={onOpenIntake}
+              className="inline-flex items-center gap-2 text-xs font-semibold text-[#330e53] hover:text-[#43146d] transition-colors cursor-pointer group"
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>Or complete our 2-minute Clinical Intake Quiz</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </div>
+        )}
 
       </div>
     </section>

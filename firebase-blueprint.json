@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "IntakeSubmission": {
+      "title": "IntakeSubmission",
+      "description": "Complete clinical intake assessment submission from a prospective Lumina Wellness client.",
+      "type": "object",
+      "properties": {
+        "refCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "in_review", "contacted", "approved", "completed", "archived"]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["eligible", "disqualified"]
+        },
+        "disqualifierReason": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "name": { "type": "string", "maxLength": 160 },
+        "dob": { "type": "string", "maxLength": 32 },
+        "gender": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "state": { "type": "string", "maxLength": 60 },
+        "startTiming": { "type": "string", "maxLength": 120 },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "goalWeight": { "type": "number" },
+        "bmi": { "type": "number" },
+        "weightToLose": { "type": "number" },
+        "weightChange": { "type": "string", "maxLength": 100 },
+        "struggleDuration": { "type": "string", "maxLength": 100 },
+        "currentSituation": { "type": "string", "maxLength": 240 },
+        "conditions": { "type": "array" },
+        "reproductiveStatus": { "type": "string", "maxLength": 120 },
+        "contraindications": { "type": "array" },
+        "onMeds": { "type": "string", "maxLength": 20 },
+        "medsList": { "type": "string", "maxLength": 1500 },
+        "glpStatus": { "type": "string", "maxLength": 160 },
+        "currentMedName": { "type": "string", "maxLength": 160 },
+        "currentDose": { "type": "string", "maxLength": 80 },
+        "medDuration": { "type": "string", "maxLength": 80 },
+        "lastDose": { "type": "string", "maxLength": 80 },
+        "commitLumina": { "type": "string", "maxLength": 20 },
+        "diet": { "type": "string", "maxLength": 120 },
+        "activity": { "type": "string", "maxLength": 120 },
+        "workedWithProfessional": { "type": "string", "maxLength": 20 },
+        "priority": { "type": "string", "maxLength": 80 },
+        "lifestyleChange": { "type": "string", "maxLength": 120 },
+        "budgetIntent": { "type": "string", "maxLength": 160 },
+        "motivation": { "type": "number" },
+        "goals": { "type": "array" },
+        "source": { "type": "string", "maxLength": 120 },
+        "consentAdult": { "type": "boolean" },
+        "consentResults": { "type": "boolean" },
+        "consentAccurate": { "type": "boolean" },
+        "consentMedical": { "type": "boolean" },
+        "clinicalNotes": { "type": "string", "maxLength": 4000 },
+        "assignedDoctor": { "type": "string", "maxLength": 120 },
+        "whatsappSent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "refCode",
+        "status",
+        "outcome",
+        "disqualifierReason",
+        "name",
+        "dob",
+        "gender",
+        "email",
+        "phone",
+        "state",
+        "startTiming",
+        "height",
+        "weight",
+        "goalWeight",
+        "bmi",
+        "weightToLose",
+        "weightChange",
+        "struggleDuration",
+        "currentSituation",
+        "conditions",
+        "reproductiveStatus",
+        "contraindications",
+        "onMeds",
+        "medsList",
+        "glpStatus",
+        "currentMedName",
+        "currentDose",
+        "medDuration",
+        "lastDose",
+        "commitLumina",
+        "diet",
+        "activity",
+        "workedWithProfessional",
+        "priority",
+        "lifestyleChange",
+        "budgetIntent",
+        "motivation",
+        "goals",
+        "source",
+        "consentAdult",
+        "consentResults",
+        "consentAccurate",
+        "consentMedical",
+        "clinicalNotes",
+        "assignedDoctor",
+        "whatsappSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClinicalNote": {
+      "title": "ClinicalNote",
+      "description": "Timestamped internal medical/care-team note on a client intake submission.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorEmail": { "type": "string", "maxLength": 180 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorEmail", "authorName", "text", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized clinical or operations administrator for /cms access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["admin", "doctor", "coordinator"] },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/intake_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/IntakeSubmission" },
+      "description": "Stores every submitted clinical intake assessment record and CMS status metadata."
+    },
+    "/intake_submissions/{submissionId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/ClinicalNote" },
+      "description": "Stores timestamped care-team notes attached to a specific intake submission."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Stores authorized CMS administrators and medical reviewers."
+    }
+  }
+}

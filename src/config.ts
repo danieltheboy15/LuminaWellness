@@ -19,7 +19,7 @@ export const BRAND_CONFIG = {
   facebookUrl: "https://www.facebook.com/share/1FV5W5MQov/",
   tiktokUrl: "https://www.tiktok.com/@luminawellness.ng",
   email: "luminiawellnessng@gmail.com",
-  intakeFormUrl: "https://luminaintakeform.netlify.app/",
+  intakeFormUrl: "#intake",
   
   // Store fallback (direct to WhatsApp as requested)
   catlogStoreUrl: "https://wa.me/2349072081918?text=Hi%20Lumina%20Wellness%20%F0%9F%91%8B!%20I%27d%20like%20to%20view%20prices%20and%20order%20the%20Lumina%20Tirz-Pen.",

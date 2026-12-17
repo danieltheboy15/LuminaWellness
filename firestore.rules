@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true && (
+          request.auth.token.email == 'fatunsed@gmail.com' ||
+          request.auth.token.email == 'contact@luminawellness.ng'
+        )) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidIntakeSubmission(data) {
+      return data.keys().hasAll([
+          'refCode', 'status', 'outcome', 'disqualifierReason',
+          'name', 'dob', 'gender', 'email', 'phone', 'state', 'startTiming',
+          'height', 'weight', 'goalWeight', 'bmi', 'weightToLose', 'weightChange',
+          'struggleDuration', 'currentSituation',
+          'conditions', 'reproductiveStatus', 'contraindications',
+          'onMeds', 'medsList', 'glpStatus', 'currentMedName', 'currentDose',
+          'medDuration', 'lastDose', 'commitLumina',
+          'diet', 'activity', 'workedWithProfessional',
+          'priority', 'lifestyleChange', 'budgetIntent', 'motivation', 'goals', 'source',
+          'consentAdult', 'consentResults', 'consentAccurate', 'consentMedical',
+          'clinicalNotes', 'assignedDoctor', 'whatsappSent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'refCode', 'status', 'outcome', 'disqualifierReason',
+          'name', 'dob', 'gender', 'email', 'phone', 'state', 'startTiming',
+          'height', 'weight', 'goalWeight', 'bmi', 'weightToLose', 'weightChange',
+          'struggleDuration', 'currentSituation',
+          'conditions', 'reproductiveStatus', 'contraindications',
+          'onMeds', 'medsList', 'glpStatus', 'currentMedName', 'currentDose',
+          'medDuration', 'lastDose', 'commitLumina',
+          'diet', 'activity', 'workedWithProfessional',
+          'priority', 'lifestyleChange', 'budgetIntent', 'motivation', 'goals', 'source',
+          'consentAdult', 'consentResults', 'consentAccurate', 'consentMedical',
+          'clinicalNotes', 'assignedDoctor', 'whatsappSent', 'createdAt', 'updatedAt'
+        ])
+        && data.refCode is string && data.refCode.size() >= 6 && data.refCode.size() <= 32 && data.refCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.status in ['new', 'in_review', 'contacted', 'approved', 'completed', 'archived']
+        && data.outcome in ['eligible', 'disqualified']
+        && data.disqualifierReason is string && data.disqualifierReason.size() <= 64
+        && data.name is string && data.name.size() <= 160
+        && data.dob is string && data.dob.size() <= 32
+        && data.gender is string && data.gender.size() <= 40
+        && data.email is string && data.email.size() <= 180
+        && data.phone is string && data.phone.size() <= 40
+        && data.state is string && data.state.size() <= 60
+        && data.startTiming is string && data.startTiming.size() <= 120
+        && data.height is number && data.height >= 0 && data.height <= 300
+        && data.weight is number && data.weight >= 0 && data.weight <= 500
+        && data.goalWeight is number && data.goalWeight >= 0 && data.goalWeight <= 500
+        && data.bmi is number && data.bmi >= 0 && data.bmi <= 200
+        && data.weightToLose is number && data.weightToLose >= 0 && data.weightToLose <= 500
+        && data.weightChange is string && data.weightChange.size() <= 100
+        && data.struggleDuration is string && data.struggleDuration.size() <= 100
+        && data.currentSituation is string && data.currentSituation.size() <= 240
+        && isBoundedStringList(data.conditions, 15, 150)
+        && data.reproductiveStatus is string && data.reproductiveStatus.size() <= 120
+        && isBoundedStringList(data.contraindications, 15, 150)
+        && data.onMeds is string && data.onMeds.size() <= 20
+        && data.medsList is string && data.medsList.size() <= 1500
+        && data.glpStatus is string && data.glpStatus.size() <= 160
+        && data.currentMedName is string && data.currentMedName.size() <= 160
+        && data.currentDose is string && data.currentDose.size() <= 80
+        && data.medDuration is string && data.medDuration.size() <= 80
+        && data.lastDose is string && data.lastDose.size() <= 80
+        && data.commitLumina is string && data.commitLumina.size() <= 20
+        && data.diet is string && data.diet.size() <= 120
+        && data.activity is string && data.activity.size() <= 120
+        && data.workedWithProfessional is string && data.workedWithProfessional.size() <= 20
+        && data.priority is string && data.priority.size() <= 80
+        && data.lifestyleChange is string && data.lifestyleChange.size() <= 120
+        && data.budgetIntent is string && data.budgetIntent.size() <= 160
+        && data.motivation is number && data.motivation >= 0 && data.motivation <= 5
+        && isBoundedStringList(data.goals, 15, 150)
+        && data.source is string && data.source.size() <= 120
+        && data.consentAdult is bool
+        && data.consentResults is bool
+        && data.consentAccurate is bool
+        && data.consentMedical is bool
+        && data.clinicalNotes is string && data.clinicalNotes.size() <= 4000
+        && data.assignedDoctor is string && data.assignedDoctor.size() <= 120
+        && data.whatsappSent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClinicalNote(data) {
+      return data.keys().hasAll(['authorUid', 'authorEmail', 'authorName', 'text', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'authorEmail', 'authorName', 'text', 'createdAt'])
+        && data.authorUid == request.auth.uid
+        && data.authorEmail is string && data.authorEmail.size() <= 180
+        && data.authorName is string && data.authorName.size() <= 120
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'addedBy', 'createdAt'])
+        && data.uid == adminUid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.role in ['admin', 'doctor', 'coordinator']
+        && data.addedBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    match /intake_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isAdmin();
+      allow list: if isAdmin();
+
+      // Public intake submission creation with strict schema, initial state, and server timestamps
+      allow create: if isValidId(submissionId)
+        && isValidIntakeSubmission(incoming())
+        && incoming().refCode == submissionId
+        && incoming().status == 'new'
+        && incoming().clinicalNotes == ''
+        && incoming().assignedDoctor == ''
+        && incoming().whatsappSent == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Admin CMS updates (immutable refCode/createdAt + server updatedAt)
+      allow update: if isValidId(submissionId)
+        && isAdmin()
+        && isValidIntakeSubmission(incoming())
+        && incoming().refCode == existing().refCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'clinicalNotes', 'assignedDoctor', 'whatsappSent', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(submissionId) && isAdmin();
+
+      match /notes/{noteId} {
+        allow get: if isValidId(submissionId) && isValidId(noteId) && isAdmin();
+        allow list: if isValidId(submissionId) && isAdmin();
+        allow create: if isValidId(submissionId)
+          && isValidId(noteId)
+          && isAdmin()
+          && exists(/databases/$(database)/documents/intake_submissions/$(submissionId))
+          && isValidClinicalNote(incoming());
+        allow delete: if isValidId(submissionId) && isValidId(noteId) && isAdmin();
+        allow update: if false;
+      }
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isAdmin() && isValidAdminUser(incoming(), adminUid);
+      allow delete: if isValidId(adminUid) && isAdmin();
+      allow update: if false;
+    }
+  }
+}
