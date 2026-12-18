@@ -162,6 +162,7 @@ export function formatIntakeWhatsAppMessage(data: IntakeFormData): string {
           `Dose: ${val(data.current_dose)}`,
           `Duration: ${val(data.med_duration)}`,
           `Last dose: ${val(data.last_dose)}`,
+          `Experience: ${val(data.glp_experience)}`,
           `Commit to Lumina: ${data.commit_lumina === "yes" ? "Yes" : "No"}`
         ]
       : []),

@@ -16,7 +16,8 @@ import {
   Activity,
   FileCheck2,
   MessageSquarePlus,
-  Loader2
+  Loader2,
+  Mail
 } from "lucide-react";
 import type {
   ClinicalNoteRecord,
@@ -26,9 +27,11 @@ import type {
 import { calculateAge, getBMICategory } from "../../utils/intakeHelpers";
 import {
   addSubmissionNote,
+  auth,
   deleteSubmissionNote,
   fetchSubmissionNotes
 } from "../../lib/firebase";
+import { sendIntakeReportFromCMS } from "../../lib/emailReport";
 import {
   STATUS_OPTIONS,
   buildDoctorToPatientWhatsAppUrl,
@@ -73,6 +76,9 @@ export default function SubmissionDetailDrawer({
   const [addingNote, setAddingNote] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [emailSending, setEmailSending] = useState(false);
+  const [emailSentNotice, setEmailSentNotice] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!record) return;
@@ -83,6 +89,8 @@ export default function SubmissionDetailDrawer({
     setSavedNotice(false);
     setConfirmDelete(false);
     setNewNoteText("");
+    setEmailSentNotice(false);
+    setEmailError(null);
 
     let active = true;
     setLoadingNotes(true);
@@ -162,6 +170,29 @@ export default function SubmissionDetailDrawer({
       onClose();
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleSendReportEmail = async () => {
+    if (!record.email || emailSending) return;
+    setEmailSending(true);
+    setEmailError(null);
+    setEmailSentNotice(false);
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        setEmailError("Your CMS session expired. Please sign in again.");
+        return;
+      }
+      const res = await sendIntakeReportFromCMS(record, idToken);
+      if (res.ok) {
+        setEmailSentNotice(true);
+        setTimeout(() => setEmailSentNotice(false), 3500);
+      } else {
+        setEmailError(res.error || "Could not send report email.");
+      }
+    } finally {
+      setEmailSending(false);
     }
   };
 
@@ -247,19 +278,48 @@ export default function SubmissionDetailDrawer({
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#330e53]">
                 Clinical Review &amp; Triage
               </h3>
-              {patientWhatsAppUrl && (
-                <a
-                  href={patientWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setWhatsappSent(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-[#25D366] hover:bg-[#1fb355] transition-colors"
-                >
-                  <span>Message Patient on WhatsApp</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              )}
+              <div className="flex items-center gap-2 flex-wrap">
+                {record.email && (
+                  <button
+                    type="button"
+                    disabled={emailSending}
+                    onClick={handleSendReportEmail}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#330e53] bg-white border border-[#330e53]/25 hover:bg-[#f2eaf9] disabled:opacity-50 transition-colors cursor-pointer"
+                  >
+                    {emailSending ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : emailSentNotice ? (
+                      <CheckCheck className="w-3.5 h-3.5" />
+                    ) : (
+                      <Mail className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {emailSending
+                        ? "Sending..."
+                        : emailSentNotice
+                        ? "Report Emailed"
+                        : "Email Intake Report"}
+                    </span>
+                  </button>
+                )}
+                {patientWhatsAppUrl && (
+                  <a
+                    href={patientWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setWhatsappSent(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-[#25D366] hover:bg-[#1fb355] transition-colors"
+                  >
+                    <span>Message Patient on WhatsApp</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
             </div>
+
+            {emailError && (
+              <p className="text-xs font-semibold text-rose-600">{emailError}</p>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
@@ -461,6 +521,11 @@ export default function SubmissionDetailDrawer({
               <DetailItem
                 label="Commit to 3+ Months"
                 value={record.commitLumina || "—"}
+              />
+              <DetailItem
+                label="Experience With Medication"
+                value={record.glpExperience || "—"}
+                span2
               />
             </DetailGrid>
           </DetailSection>

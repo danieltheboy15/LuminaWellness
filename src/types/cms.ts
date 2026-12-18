@@ -41,6 +41,7 @@ export interface IntakeSubmissionRecord {
   currentDose: string;
   medDuration: string;
   lastDose: string;
+  glpExperience: string;
   commitLumina: string;
   diet: string;
   activity: string;

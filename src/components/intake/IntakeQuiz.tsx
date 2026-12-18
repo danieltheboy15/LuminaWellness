@@ -22,7 +22,8 @@ import {
   ExternalLink,
   Activity,
   CalendarClock,
-  Compass
+  Compass,
+  Mail
 } from "lucide-react";
 import { BRAND_CONFIG } from "../../config";
 import { DisqualifierReason, IntakeFormData, QuizStepId } from "../../types/intake";
@@ -39,6 +40,7 @@ import {
   formatIntakeWhatsAppMessage
 } from "../../utils/intakeHelpers";
 import { saveIntakeSubmission } from "../../lib/firebase";
+import { sendIntakeReportFromQuiz } from "../../lib/emailReport";
 import InteractiveMetricSlider from "./InteractiveMetricSlider";
 
 interface IntakeQuizProps {
@@ -112,6 +114,7 @@ function createInitialData(): IntakeFormData {
     current_dose: "",
     med_duration: "",
     last_dose: "",
+    glp_experience: "",
     commit_lumina: "",
     diet: "",
     activity: "",
@@ -178,6 +181,14 @@ const QUICK_DURATION_CHIPS = [
   "6+ months"
 ];
 
+const QUICK_EXPERIENCE_CHIPS = [
+  "Great results, mild or no side effects",
+  "Good weight loss, some nausea or fatigue",
+  "Slow results or plateaued",
+  "Stopped due to side effects",
+  "Stopped due to cost or supply"
+];
+
 export default function IntakeQuiz({ onClose }: IntakeQuizProps) {
   const prefersReducedMotion = useReducedMotion();
   const [step, setStep] = useState<QuizStepId>("goals");
@@ -190,7 +201,9 @@ export default function IntakeQuiz({ onClose }: IntakeQuizProps) {
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [emailReportStatus, setEmailReportStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const savedRefCodesRef = useRef<Set<string>>(new Set());
+  const emailedRefCodesRef = useRef<Set<string>>(new Set());
 
   const stepIndex = ORDERED_STEPS.indexOf(step);
   const currentStepNum = STEP_NUMBER_MAP[step] ?? 1;
@@ -232,7 +245,16 @@ export default function IntakeQuiz({ onClose }: IntakeQuizProps) {
     setSaveStatus("saving");
     saveIntakeSubmission(payloadData, "eligible")
       .then(() => setSaveStatus("saved"))
-      .catch(() => setSaveStatus("error"));
+      .catch(() => setSaveStatus("error"))
+      .finally(() => {
+        if (payloadData.email.trim() && !emailedRefCodesRef.current.has(activeRef)) {
+          emailedRefCodesRef.current.add(activeRef);
+          setEmailReportStatus("sending");
+          sendIntakeReportFromQuiz(payloadData, "eligible")
+            .then((res) => setEmailReportStatus(res.ok ? "sent" : "error"))
+            .catch(() => setEmailReportStatus("error"));
+        }
+      });
 
     const t1 = setTimeout(() => setAnalyzingStage(1), 700);
     const t2 = setTimeout(() => setAnalyzingStage(2), 1450);
@@ -1347,6 +1369,38 @@ export default function IntakeQuiz({ onClose }: IntakeQuizProps) {
                                 </div>
                               </div>
 
+                              {/* GLP-1 Experience */}
+                              <div className="space-y-2.5">
+                                <p className="text-sm font-semibold text-zinc-900">
+                                  What was your experience like with that GLP-1 medication?
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                  {QUICK_EXPERIENCE_CHIPS.map((exp) => (
+                                    <button
+                                      key={exp}
+                                      type="button"
+                                      onClick={() => updateField("glp_experience", exp)}
+                                      className={`px-3 py-2 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer ${
+                                        data.glp_experience === exp
+                                          ? "bg-[#330e53] text-white border-[#330e53]"
+                                          : "bg-white text-zinc-700 border-zinc-200 hover:border-[#330e53]/40"
+                                      }`}
+                                    >
+                                      {exp}
+                                    </button>
+                                  ))}
+                                </div>
+                                <textarea
+                                  rows={2}
+                                  value={data.glp_experience}
+                                  onChange={(e) =>
+                                    updateField("glp_experience", e.target.value)
+                                  }
+                                  placeholder="Or describe your results, side effects, or reason for stopping..."
+                                  className="w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:border-[#330e53] resize-none"
+                                />
+                              </div>
+
                               {/* Exclusive Commitment */}
                               <div className="space-y-2">
                                 <p className="text-sm font-semibold text-zinc-900">
@@ -1388,6 +1442,7 @@ export default function IntakeQuiz({ onClose }: IntakeQuizProps) {
                           (Boolean(data.glp_status) &&
                             Boolean(data.current_med_name.trim()) &&
                             Boolean(data.last_dose) &&
+                            Boolean(data.glp_experience.trim()) &&
                             Boolean(data.commit_lumina))
                         }
                         onContinue={goNext}
@@ -2144,14 +2199,23 @@ export default function IntakeQuiz({ onClose }: IntakeQuizProps) {
 
                       {/* Reference + Secondary Actions */}
                       <div className="space-y-3 pt-1">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 px-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono text-zinc-500 px-1">
                           <span>Ref: {data.ref_code}</span>
-                          <span>
-                            {saveStatus === "saved"
-                              ? "Assessment recorded"
-                              : saveStatus === "saving"
-                              ? "Saving assessment..."
-                              : "Ready for WhatsApp review"}
+                          <span className="inline-flex items-center gap-1.5">
+                            {emailReportStatus === "sent" && data.email ? (
+                              <>
+                                <Mail className="w-3 h-3 text-[#330e53]" />
+                                <span>Report sent to {data.email}</span>
+                              </>
+                            ) : emailReportStatus === "sending" ? (
+                              <span>Sending report to {data.email}...</span>
+                            ) : saveStatus === "saved" ? (
+                              "Assessment recorded"
+                            ) : saveStatus === "saving" ? (
+                              "Saving assessment..."
+                            ) : (
+                              "Ready for WhatsApp review"
+                            )}
                           </span>
                         </div>
 

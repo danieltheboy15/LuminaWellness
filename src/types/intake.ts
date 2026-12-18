@@ -52,6 +52,7 @@ export interface IntakeFormData {
   current_dose: string;
   med_duration: string;
   last_dose: string;
+  glp_experience: string;
   commit_lumina: string;
 
   // Lifestyle

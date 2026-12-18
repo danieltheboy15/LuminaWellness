@@ -60,7 +60,7 @@ service cloud.firestore {
           'struggleDuration', 'currentSituation',
           'conditions', 'reproductiveStatus', 'contraindications',
           'onMeds', 'medsList', 'glpStatus', 'currentMedName', 'currentDose',
-          'medDuration', 'lastDose', 'commitLumina',
+          'medDuration', 'lastDose', 'glpExperience', 'commitLumina',
           'diet', 'activity', 'workedWithProfessional',
           'priority', 'lifestyleChange', 'budgetIntent', 'motivation', 'goals', 'source',
           'consentAdult', 'consentResults', 'consentAccurate', 'consentMedical',
@@ -95,6 +95,7 @@ service cloud.firestore {
         && data.currentDose is string && data.currentDose.size() <= 80
         && data.medDuration is string && data.medDuration.size() <= 80
         && data.lastDose is string && data.lastDose.size() <= 80
+        && (!('glpExperience' in data) || (data.glpExperience is string && data.glpExperience.size() <= 500))
         && data.commitLumina is string && data.commitLumina.size() <= 20
         && data.diet is string && data.diet.size() <= 120
         && data.activity is string && data.activity.size() <= 120
@@ -143,6 +144,7 @@ service cloud.firestore {
       // Public intake submission creation with strict schema, initial state, and server timestamps
       allow create: if isValidId(submissionId)
         && isValidIntakeSubmission(incoming())
+        && 'glpExperience' in incoming()
         && incoming().refCode == submissionId
         && incoming().status == 'new'
         && incoming().clinicalNotes == ''
