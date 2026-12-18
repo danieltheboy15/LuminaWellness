@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, useCallback, type FormEvent } from "react
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   type User as FirebaseUser
 } from "firebase/auth";
@@ -30,7 +29,6 @@ import {
   deleteIntakeSubmissionAdmin,
   fetchCMSCounts,
   fetchIntakeSubmissionsPage,
-  googleProvider,
   updateIntakeSubmissionAdmin
 } from "../../lib/firebase";
 import type {
@@ -184,7 +182,7 @@ export default function LuminaCMS({
       const msg = err instanceof Error ? err.message : "";
       if (msg.includes("auth/operation-not-allowed")) {
         setAuthError(
-          "Email/Password login is not enabled in Firebase Console yet. Enable it under Authentication -> Sign-in method, or sign in with Google above."
+          "Email/Password login is not enabled in Firebase Console yet. Enable it under Authentication -> Sign-in method."
         );
       } else if (
         msg.includes("auth/invalid-credential") ||
@@ -199,17 +197,6 @@ export default function LuminaCMS({
       }
     } finally {
       setSigningInEmail(false);
-    }
-  };
-
-  const handleSignIn = async () => {
-    setAuthError(null);
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Google Sign-In did not complete."
-      );
     }
   };
 
@@ -316,24 +303,7 @@ export default function LuminaCMS({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleSignIn}
-            className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl bg-[#330e53] hover:bg-[#43146d] text-white text-sm font-bold transition-colors cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Continue with Google</span>
-          </button>
-
-          <div className="relative flex items-center justify-center">
-            <div className="border-t border-zinc-200 w-full" />
-            <span className="bg-white px-3 text-[11px] font-medium text-zinc-400 uppercase tracking-wider shrink-0">
-              Or sign in with email
-            </span>
-            <div className="border-t border-zinc-200 w-full" />
-          </div>
-
-          <form onSubmit={handleEmailSignIn} className="space-y-3.5 text-left">
+          <form onSubmit={handleEmailSignIn} className="space-y-4 text-left">
             <div>
               <label
                 htmlFor="cms-login-email"
@@ -389,10 +359,14 @@ export default function LuminaCMS({
             <button
               type="submit"
               disabled={signingInEmail}
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 disabled:opacity-55 text-zinc-900 text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#330e53] hover:bg-[#43146d] disabled:opacity-55 text-white text-sm font-bold transition-colors cursor-pointer"
             >
-              {signingInEmail && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>{signingInEmail ? "Signing in..." : "Sign in with Email"}</span>
+              {signingInEmail ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4" />
+              )}
+              <span>{signingInEmail ? "Signing in..." : "Sign In"}</span>
             </button>
           </form>
 
