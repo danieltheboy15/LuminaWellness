@@ -7,23 +7,51 @@ interface IntakePopupProps {
   onOpenIntake?: () => void;
 }
 
+let popupShownThisLoad = false;
+
 export default function IntakePopup({ onOpenIntake }: IntakePopupProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const hasSeenPopup = sessionStorage.getItem("lumina_intake_popup_seen");
-    if (hasSeenPopup) return;
+    if (popupShownThisLoad) return;
 
-    const timer = setTimeout(() => {
+    const openCompulsory = () => {
+      if (popupShownThisLoad) return;
+      popupShownThisLoad = true;
       setIsOpen(true);
-    }, 4500);
+    };
 
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(openCompulsory, 4500);
+
+    const handleScroll = () => {
+      if (window.scrollY >= 120) {
+        openCompulsory();
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isOpen]);
+
   const handleDismiss = () => {
+    popupShownThisLoad = true;
     setIsOpen(false);
-    sessionStorage.setItem("lumina_intake_popup_seen", "true");
   };
 
   const handleStartQuiz = () => {
@@ -35,7 +63,7 @@ export default function IntakePopup({ onOpenIntake }: IntakePopupProps) {
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-labelledby="intake-popup-heading"
